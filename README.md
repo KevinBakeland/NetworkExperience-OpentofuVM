@@ -12,6 +12,42 @@ Een lokale WebUI voor het automatisch beheren van QEMU-VM's op Proxmox VE. Het p
 - De actuele VM-status en de laatste 200 OpenTofu-logregels tonen.
 - De WebUI en de OpenTofu-synchronisatie automatisch via systemd starten.
 
+## Een VM aanmaken via de WebUI
+
+### 1. Controleer de verbindingen en kies de hardware
+
+Bovenaan het dashboard zie je of GitHub en Proxmox verbonden zijn. Elke VM heeft een kaart met de configuratie, de actuele status en de beheerknoppen. Kies onder **Create Virtual Machine** de node, CPU, het geheugen, de schijfgrootte, de opslag en de netwerkbridge.
+
+![Dashboard met beide verbindingen actief, een gestopte VM en het aanmaakformulier](docs/images/webui-dashboard.png)
+
+De titel **Terraform VM Manager** is nog zichtbaar in deze versie van de WebUI. De synchronisatieservice gebruikt OpenTofu.
+
+### 2. Kies een installatiebron
+
+De WebUI haalt de beschikbare bestanden op bij Proxmox. Controleer op de gekozen node of je bestand in de juiste opslagcategorie staat.
+
+**Cloud Image (QCOW2)** gebruikt een bestaande virtuele schijf. In dit voorbeeld staat de Debian 12 Cloud Image onder **local → Import**.
+
+![Debian 12 QCOW2-bestand in de categorie Import van Proxmox](docs/images/proxmox-import.png)
+
+**ISO Installation** start vanaf installatiemedia. Kies deze optie als je het besturingssysteem zelf via de VM-console wilt installeren. De beschikbare bestanden staan onder **ISO Images**.
+
+![Proxmox toont de beschikbare installatiemedia onder ISO Images](docs/images/proxmox-iso.png)
+
+### 3. Stel Cloud-init in voor de Debian Cloud Image
+
+Kies bij **System Interface** voor een terminal of een ondersteunde desktop. Laat **Enable Cloud-init** ingeschakeld en stel de gebruiker, de aanmeldmethode en het netwerk in. In het voorbeeld krijgt de VM via DHCP een IP-adres.
+
+![Cloud-init met Terminal Only, gebruiker student, SSH-opties en DHCP](docs/images/webui-cloud-init.png)
+
+### 4. Controleer de configuratie en bevestig de commit
+
+Klik op **Preview Configuration** en controleer de VM-naam, het ID en de instellingen in de JSON-voorvertoning. Klik daarna op **Commit to GitHub**. In het voorbeeld vraagt de browser om bevestiging voor de VM `test`.
+
+![Bevestigingsvenster voor VM test met de JSON-voorvertoning op de achtergrond](docs/images/webui-commit.png)
+
+Na bevestiging schrijft de WebUI de configuratie naar `vms.json`. Volg de verwerking in **Live OpenTofu Logs** en controleer daarna de VM-status op het dashboard.
+
 ## Architectuur
 
 ```text
