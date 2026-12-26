@@ -1,0 +1,5 @@
+student ALL=(root) NOPASSWD: /usr/bin/docker exec opentofu tofu init -input=false
+student ALL=(root) NOPASSWD: /usr/bin/docker exec opentofu tofu validate
+student ALL=(root) NOPASSWD: /usr/bin/docker exec opentofu tofu plan -var-file=/secrets/terraform.tfvars -input=false -no-color -out=/state/auto.tfplan
+student ALL=(root) NOPASSWD: /usr/bin/docker exec opentofu tofu show -json /state/auto.tfplan
+student ALL=(root) NOPASSWD: /usr/bin/docker exec opentofu tofu apply -parallelism=1 -input=false -no-color /state/auto.tfplan

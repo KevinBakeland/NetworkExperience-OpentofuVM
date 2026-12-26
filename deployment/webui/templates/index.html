@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <title>Terraform VM Manager</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script defer
+            src="{{ url_for('static', filename='script.js') }}">
+    </script>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Terraform VM Manager</h1>
+            <p class="muted">Proxmox Infrastructure Management</p>
+        </div>
+
+        <button onclick="location.reload()">Refresh</button>
+    </div>
+
+    {% if error %}
+        <p style="color: #f87171;">{{ error }}</p>
+    {% else %}
+        <p class="status">GitHub connected</p>
+    {% endif %}
+
+    <p id="proxmox-status">Connecting to Proxmox...</p>
+
+    <hr>
+
+    <h2>Virtual Machines ({{ vms | length }})</h2>
+
+    <div class="vm-grid">
+
+        {% for name, vm in vms.items() %}
+
+        <div class="vm-card"
+             data-vmid="{{ vm.id }}"
+             data-name="{{ name }}"
+             data-config='{{ vm | tojson }}'>
+
+            <h2>{{ name }}</h2>
+
+            <p class="muted">VM ID: {{ vm.id }}</p>
+
+            <hr>
+
+            <p>Node: {{ vm.node }}</p>
+            <p>CPU: {{ vm.cores }} cores</p>
+            <p>RAM: {{ vm.memory }} MB</p>
+            <p>Disk: {{ vm.disk }} GB</p>
+            <p>Storage: {{ vm.storage }}</p>
+            <p>Network: {{ vm.bridge }}</p>
+            <p>Image: {{ vm.image.split("/")[-1] }}</p>
+            <p>
+                Interface:
+                {% if vm.get("installation", "cloud") == "iso" %}
+                    Manual installation
+                {% else %}
+                    {{ vm.get("desktop", "terminal") | capitalize }}
+                {% endif %}
+            </p>
+
+            <p>
+                Guest Agent:
+                {% if vm.agent %}
+                    Enabled
+                {% else %}
+                    Disabled
+                {% endif %}
+            </p>
+
+            <hr>
+
+            <p class="vm-status">Loading status...</p>
+
+            
+            <div class="vm-actions">
+
+                <button type="button"
+                        data-power-action="start"
+                        style="background: #166534"
+                        disabled>
+                    Start
+                </button>
+
+                <button type="button"
+                        data-power-action="shutdown"
+                        style="background: #92400e"
+                        disabled>
+                    Stop
+                </button>
+
+                <button type="button"
+                        data-power-action="reboot"
+                        class="secondary-button"
+                        disabled>
+                    Restart
+                </button>
+
+            </div>
+
+            <p class="power-message muted"></p>
+
+<div class="vm-actions">
+
+                <button type="button"
+                        class="edit-button"
+                        disabled>
+                    Edit
+                </button>
+
+                <button type="button"
+                        class="delete-button">
+                    Delete
+                </button>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="panel" id="form-panel">
+
+        <h2 id="form-title">Create Virtual Machine</h2>
+
+        <form id="vm-form">
+
+            <div class="form-grid">
+
+                <div>
+                    <label for="vm_name">VM Name</label>
+
+                    <input id="vm_name"
+                           placeholder="debian12-vm-3"
+                           pattern="[a-zA-Z0-9][a-zA-Z0-9\-]*"
+                           maxlength="63"
+                           required>
+                </div>
+
+                <div>
+                    <label for="vm_id">VM ID</label>
+
+                    <input id="vm_id"
+                           type="number"
+                           min="100"
+                           max="999999999"
+                           required>
+                </div>
+
+                <div>
+                    <label for="node">Proxmox Node</label>
+
+                    <select id="node" required></select>
+                </div>
+
+                <div>
+                    <label for="cores">CPU Cores</label>
+
+                    <select id="cores">
+                        <option>1</option>
+                        <option selected>2</option>
+                        <option>4</option>
+                        <option>8</option>
+                        <option>16</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="memory">Memory (MB)</label>
+
+                    <select id="memory">
+                        <option>512</option>
+                        <option>1024</option>
+                        <option selected>2048</option>
+                        <option>4096</option>
+                        <option>8192</option>
+                        <option>16384</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="disk">Disk Size (GB)</label>
+
+                    <input id="disk"
+                           type="number"
+                           value="20"
+                           min="1"
+                           max="500"
+                           required>
+                </div>
+
+                <div>
+                    <label for="storage">Storage</label>
+
+                    <select id="storage" required></select>
+                </div>
+
+                <div>
+                    <label for="bridge">Network Bridge</label>
+
+                    <select id="bridge" required></select>
+                </div>
+
+                <div>
+                    <label for="installation">Installation Type</label>
+                    <select id="installation">
+                        <option value="cloud">Cloud Image (QCOW2)</option>
+                        <option value="iso">ISO Installation</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="image">Operating System Image</label>
+                    <select id="image" required></select>
+                </div>
+
+            </div>
+
+            <div class="checkbox-row">
+
+                <label for="agent">
+
+                    <input type="checkbox" id="agent">
+
+                    Enable QEMU Guest Agent
+
+                </label>
+
+            </div>
+
+            <hr>
+
+            <!-- System interface -->
+
+            <div id="desktop-section" hidden>
+
+                <h3>System Interface</h3>
+
+                <div class="form-grid">
+
+                    <div>
+                        <label for="system-interface">Interface Type</label>
+                        <select id="system-interface">
+                            <option value="terminal">Terminal Only</option>
+                            <option value="graphical">Graphical Interface</option>
+                        </select>
+                    </div>
+
+                    <div id="desktop-options" hidden>
+                        <label for="desktop">Desktop Environment</label>
+                        <select id="desktop">
+                            <option value="xfce">XFCE (Lightweight)</option>
+                            <option value="cinnamon">Cinnamon</option>
+                            <option value="gnome">GNOME</option>
+                            <option value="kde">KDE Plasma</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <p class="muted" id="desktop-note" hidden>
+                    The desktop is downloaded and installed on first boot.
+                    This may take several minutes.
+                </p>
+
+                <hr>
+
+            </div>
+
+            <!-- Cloud-init configuration -->
+
+            <p id="iso-note" class="muted" hidden>
+                Install the operating system manually using the Proxmox console.
+            </p>
+
+            <div id="cloud-section">
+            <h3>Cloud-init configuration</h3>
+
+            <p class="muted">
+                Configure authentication and networking for your VM.
+                Disabling Cloud-init may leave this cloud image
+                without a usable login.
+            </p>
+
+            <fieldset id="cloud-fieldset"
+                      style="border:0;padding:0;min-width:0">
+
+                <label>
+
+                    <input type="checkbox"
+                           id="ci_enabled"
+                           checked>
+
+                    Enable Cloud-init
+
+                </label>
+
+                <div id="ci_fields">
+
+                    <!-- Authentication -->
+
+                    <h4 class="cloud-section-title">
+                        USER AUTHENTICATION
+                    </h4>
+
+                    <div>
+
+                        <label for="ci_username">
+                            Username
+                        </label>
+
+                        <input id="ci_username"
+                               value="student"
+                               maxlength="32">
+
+                    </div>
+
+                    <div>
+
+                        <label for="ci_password">
+                            Password (optional)
+                        </label>
+
+                        <input id="ci_password"
+                               type="password"
+                               maxlength="128"
+                               autocomplete="new-password"
+                               placeholder="Default password">
+
+                        <label>
+
+                            <input type="checkbox"
+                                   id="ci_show_password">
+
+                            Show password
+
+                        </label>
+
+                        <p class="muted">
+                            Leave empty to use the default password.
+                        </p>
+
+                    </div>
+
+                    <div class="cloud-full-width">
+
+                        
+    <label class="cloud-full-width">
+        <input type="checkbox"
+               id="ci_ssh_password">
+        Enable SSH password authentication
+    </label>
+
+<label for="ci_key">
+                            SSH public key (optional)
+                        </label>
+
+                        <textarea id="ci_key"
+                                  rows="3"
+                                  placeholder="ssh-ed25519 AAAA..."></textarea>
+
+                    </div>
+
+                    <div class="cloud-divider"></div>
+
+                    <!-- Network configuration -->
+
+                    <h4 class="cloud-section-title">
+                        NETWORK CONFIGURATION
+                    </h4>
+
+                    <div>
+
+                        <label for="ci_mode">
+                            IP configuration
+                        </label>
+
+                        <select id="ci_mode">
+
+                            <option value="dhcp">
+                                DHCP
+                            </option>
+
+                            <option value="static">
+                                Static IP
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div>
+
+                        <label for="ci_dns">
+                            DNS server (optional)
+                        </label>
+
+                        <input id="ci_dns"
+                               placeholder="1.1.1.1">
+
+                    </div>
+
+                    <div id="ci_static" hidden>
+
+                        <div>
+
+                            <label for="ci_address">
+                                IPv4 / CIDR
+                            </label>
+
+                            <input id="ci_address"
+                                   placeholder="192.168.1.100/24">
+
+                        </div>
+
+                        <div>
+
+                            <label for="ci_gateway">
+                                Gateway (optional)
+                            </label>
+
+                            <input id="ci_gateway"
+                                   placeholder="192.168.1.1">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </fieldset>
+
+            <p id="ci_note" class="muted" hidden>
+
+                Cloud-init settings are read-only for existing VMs.
+
+            </p>
+
+            </div>
+
+            <!-- Form buttons -->
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        id="preview-button"
+                        disabled>
+
+                    Preview Configuration
+
+                </button>
+
+                <button type="button"
+                        id="commit-button"
+                        disabled>
+
+                    Commit to GitHub
+
+                </button>
+
+                <button type="button"
+                        id="cancel-button"
+                        class="secondary-button"
+                        hidden>
+
+                    Cancel Edit
+
+                </button>
+
+            </div>
+
+            <p id="commit-status"></p>
+
+        </form>
+
+        <!-- Configuration preview -->
+
+        <h3>Configuration Preview</h3>
+
+        <pre id="preview">No configuration generated yet.</pre>
+
+    </div>
+
+    
+    <div class="panel" style="margin-top: 30px">
+
+        <div class="header">
+            <h2>Live OpenTofu Logs</h2>
+
+            <span id="opentofu-log-status" class="muted">
+                Connecting...
+            </span>
+        </div>
+
+        <pre id="opentofu-logs"
+             tabindex="0"
+             style="height: 350px;
+                    overflow: auto;
+                    white-space: pre-wrap;
+                    overflow-wrap: anywhere;">Loading logs...</pre>
+
+        <p class="muted">
+            Automatically refreshed every 3 seconds.
+        </p>
+
+    </div>
+
+<footer style="margin-top: 30px; text-align: center;">
+
+        <p class="muted">
+
+            Terraform VM Manager | GitHub &amp; Proxmox Integration
+
+        </p>
+
+    </footer>
+
+</div>
+</body>
+</html>

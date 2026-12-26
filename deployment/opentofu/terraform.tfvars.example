@@ -1,0 +1,6 @@
+# Fill in your own configuration
+proxmox_api_token = ""
+proxmox_endpoint = ""
+proxmox_password = ""
+proxmox_username = ""
+vm_password = ""

@@ -1,0 +1,11 @@
+[Unit]
+Description=Check GitHub every 5 seconds
+
+[Timer]
+OnBootSec=5s
+OnUnitInactiveSec=5s
+AccuracySec=1s
+Unit=opentofu-sync.service
+
+[Install]
+WantedBy=timers.target

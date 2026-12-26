@@ -1,0 +1,42 @@
+# OpenTofu / Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# Secrets
+.env
+.env.*
+secrets/
+
+# Backups
+backups/
+state/
+
+# Local credentials and runtime data
+.env
+.env.*
+!.env.example
+*.tfvars
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.pem
+*.key
+
+venv/
+__pycache__/
+secrets/
+state/
+backup/
+backups/
+
+*.bak
+*.backup
+*.save
+*-backup
+*~

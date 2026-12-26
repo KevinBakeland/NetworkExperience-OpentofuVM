@@ -1,0 +1,12 @@
+#cloud-config
+package_update: true
+packages:
+- task-kde-desktop
+runcmd:
+- - systemctl
+  - set-default
+  - graphical.target
+- - systemctl
+  - --no-block
+  - start
+  - graphical.target

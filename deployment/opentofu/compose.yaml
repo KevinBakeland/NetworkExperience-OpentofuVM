@@ -1,0 +1,12 @@
+services:
+  opentofu:
+    build: .
+    image: opentofu-local
+    container_name: opentofu
+    restart: unless-stopped
+    entrypoint: ["sleep", "infinity"]
+    working_dir: /workspace
+    volumes:
+      - ./workspace:/workspace
+      - ./secrets:/secrets:ro
+      - ./state:/state

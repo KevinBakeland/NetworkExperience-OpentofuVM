@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenTofu Proxmox WebUI
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=student
+Group=student
+WorkingDirectory=/home/student/terraform-webui
+ExecStart=/home/student/terraform-webui/venv/bin/gunicorn --workers 1 --threads 4 --timeout 120 --bind 127.0.0.1:5000 app:app
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
