@@ -101,3 +101,37 @@ Het project is opgebouwd op Debian 12 met OpenTofu in Docker en de bpg/proxmox-p
 De software is bedoeld voor vertrouwde beheerders in een geautoriseerde labomgeving. Ze heeft geen afzonderlijke gebruikersaccounts of rollen. Zowel de WebUI als OpenTofu verifiëren het TLS-certificaat van Proxmox. OpenTofu gebruikt `insecure = false`.
 
 **Publiceer nooit echte secrets, state, planbestanden of privésleutels op GitHub.** De voorbeeldbestanden bevatten alleen configuratiesleutels. De repository is geen back-up van de virtuele harde schijven.
+
+## StudentenCloud – Overkoepelend project
+
+Dit project maakt deel uit van StudentenCloud, een groepsproject
+voor het vak Network Experience aan VIVES.
+
+Het oorspronkelijke doel was om OpenTofu en Ansible te combineren
+tot één geautomatiseerde infrastructuuromgeving.
+
+- OpenTofu: het aanmaken en beheren van virtuele machines.
+- Ansible: het automatisch installeren van software en
+  configureren van virtuele machines.
+- Semaphore: een grafische interface voor Ansible.
+
+Beide onderdelen zijn afzonderlijk ontwikkeld.
+
+De repository van het overkoepelende project, inclusief
+de Ansible-playbooks en bijbehorende documentatie:
+
+**[StudentenCloud](https://github.com/BramDeBevere/Student_Cloud-)**
+
+## Projectteam
+
+Ontwikkeld voor Network Experience binnen de opleiding
+Elektronica-ICT aan VIVES.
+
+| Teamlid | GitHub |
+|---|---|
+| Kevin Bakeland | [@KevinBakeland](https://github.com/KevinBakeland) |
+| Bram De Bevere | [@BramDeBevere](https://github.com/BramDeBevere) |
+| Miel Villyn | [@Miel-VIllyn](https://github.com/Miel-VIllyn) |
+
+De OpenTofu VM Manager in deze repository werd ontwikkeld
+door Kevin Bakeland als onderdeel van het groepsproject.
