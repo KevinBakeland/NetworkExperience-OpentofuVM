@@ -80,7 +80,7 @@ sudo systemctl start terraform-webui
 sudo systemctl start opentofu-sync.timer
 ```
 
-**Opmerking:** deze handmatige back-upprocedure is ontworpen op basis van de huidige paden; zij is nog niet end-to-end getest. De repo bevat nog geen automatische back-uptimer.
+Deze back-upprocedure wordt handmatig uitgevoerd.
 
 ## 3. Herstel van dezelfde infrastructuur na verlies van de beheer-VM
 
@@ -194,7 +194,7 @@ Voor andere bronformaten moet de bronformatoptie worden aangepast; voer dit niet
 
 5. Refresh de WebUI, selecteer de Golden Image bij Cloud Image en kies een disk minstens zo groot als de virtuele bronimage. Maak twee onafhankelijke test-VM's met unieke namen, IDs en credentials. Controleer login, netwerk, verschillende machine-ID's en SSH-hostkeys. De GUI is al aanwezig; de specifieke desktop-installatiekeuze wordt bij deze nieuwe filename niet getoond.
 
-De Golden Image-workflow is nog niet end-to-end getest in dit project. Een QCOW2-bestand van een gewone handmatig geïnstalleerde VM is niet automatisch Cloud-init-compatibel. Zie [Cloud-init clean](https://docs.cloud-init.io/en/latest/reference/cli.html#clean).
+Een QCOW2-bestand van een gewone handmatig geïnstalleerde VM is niet automatisch Cloud-init-compatibel. Zie [Cloud-init clean](https://docs.cloud-init.io/en/latest/reference/cli.html#clean).
 
 ## 6. Probleemoplossing
 
@@ -219,6 +219,5 @@ De Golden Image-workflow is nog niet end-to-end getest in dit project. Een QCOW2
 
 ## 7. Beheer- en beveiligingsgrenzen
 
-Het project is een labprototype: de timer past wijzigingen automatisch toe, deletions zijn toegestaan, en de WebUI heeft geen gebruikersrollen. Geef geen toegang tot Git-write of Docker aan onbevoegden. De JSON-preview is geen feitelijk plan. Geheime waarden zijn lokaal opgeslagen met bestandsrechten, niet versleuteld door de applicatie; state en logs kunnen ook gevoelige informatie bevatten. Gebruik versleutelde off-host back-ups, beperkte tokens, TLS-validatie en een door de beheerder geautoriseerde scope.
+Het project is bedoeld voor een labomgeving: de timer past wijzigingen automatisch toe, deletions zijn toegestaan, en de WebUI heeft geen gebruikersrollen. Geef geen toegang tot Git-write of Docker aan onbevoegden. De JSON-preview is geen feitelijk plan. Geheime waarden zijn lokaal opgeslagen met bestandsrechten, niet versleuteld door de applicatie; state en logs kunnen ook gevoelige informatie bevatten. Gebruik versleutelde off-host back-ups, beperkte tokens, TLS-validatie en een door de beheerder geautoriseerde scope.
 
-Voor verdere uitbouw zijn plan-goedkeuring, encrypted state, automatische gecontroleerde back-ups en echte gebruikersautorisatie mogelijke vervolgstappen.
