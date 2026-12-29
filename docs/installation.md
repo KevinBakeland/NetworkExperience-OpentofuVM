@@ -218,7 +218,24 @@ curl --cacert ~/terraform-webui/proxmox-ca.pem \
 
 Een HTTP-authenticatiefout kan zonder token normaal zijn; een certificaatfout niet. Gebruik geen `-k` als oplossing. Zie [Proxmox certificaatbeheer](https://pve.proxmox.com/pve-docs/pve-admin-guide.html#sysadmin_certificate_management).
 
-**Bekende beperking:** het huidige `provider.tf` heeft `insecure = true`. Daardoor verifieert de Docker/OpenTofu-provider het servercertificaat niet, hoewel de WebUI dat wel doet. Dit reproduceert de geteste labsetup, maar is niet geschikt voor onbeheerde netwerken. Voor een geharde installatie: installeer de vertrouwde CA in de container (bijvoorbeeld naar `/usr/local/share/ca-certificates/proxmox.crt` in de Docker-build, gevolgd door `update-ca-certificates`), gebruik een passende endpoint-hostnaam, zet `insecure = false` en valideer opnieuw. Deze hardening is nog niet getest in het prototype.
+### TLS-verificatie voor OpenTofu
+
+Kopieer het vertrouwde Proxmox CA-certificaat naar de OpenTofu-map:
+
+```bash
+mkdir -p ~/opentofu/certs
+cp ~/terraform-webui/proxmox-ca.pem ~/opentofu/certs/proxmox-ca.crt
+chmod 644 ~/opentofu/certs/proxmox-ca.crt
+```
+
+Docker Compose koppelt het certificaat als read-only volume aan de container.
+Bij iedere containerstart wordt `update-ca-certificates` uitgevoerd.
+
+OpenTofu gebruikt `insecure = false` in `provider.tf`.
+Hierdoor wordt het TLS-certificaat van Proxmox gecontroleerd.
+
+Het gebruikte IP-adres of de hostnaam moet overeenkomen met het servercertificaat.
+Het CA-certificaat is omgevingsspecifiek en wordt niet naar GitHub geüpload.
 
 ## 6. OpenTofu op de Debian-beheer-VM installeren
 
@@ -255,7 +272,7 @@ sudo docker exec opentofu tofu init -input=false
 sudo docker exec opentofu tofu validate
 ```
 
-**Waarom drie volumes?** Compose koppelt `~/opentofu/workspace` als `/workspace`, `secrets` alleen-lezen als `/secrets` en `state` als `/state`. De backend gebruikt `/state/terraform.tfstate`. Daardoor overleeft de state een containerrebuild en wordt die niet mee gecloned via Git. De lockfile legt bpg/proxmox 0.123.1 vast. De Docker-image-tag `1-minimal` is bewegend; noteer de geïnstalleerde CLI-versie en pin na een geteste release indien gewenst.
+**Waarom deze volumes?** Compose koppelt `~/opentofu/workspace` als `/workspace`, `secrets` alleen-lezen als `/secrets` en `state` als `/state`. De backend gebruikt `/state/terraform.tfstate`. Daardoor overleeft de state een containerrebuild en wordt die niet mee gecloned via Git. De lockfile legt bpg/proxmox 0.123.1 vast. De Docker-image-tag `1-minimal` is bewegend; noteer de geïnstalleerde CLI-versie en pin na een geteste release indien gewenst.
 
 Controleer een eerste plan vóór de timer wordt geactiveerd:
 

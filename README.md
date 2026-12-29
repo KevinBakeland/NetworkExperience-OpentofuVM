@@ -98,6 +98,6 @@ De powerknoppen werken rechtstreeks via Proxmox. Ze maken geen Git-commit. Nieuw
 
 Het prototype is opgebouwd op Debian 12 met OpenTofu in Docker en de bpg/proxmox-provider 0.123.1. De originele omgeving gebruikt een bestaande Proxmox-node en `local` / `local-lvm` opslag. De Dockerfile gebruikt een bewegende OpenTofu 1-tag; de CLI-versie kan bij een nieuwe build verschillen. Een volledige herinstallatie vanaf een lege VM moet nog worden getest.
 
-De software is bedoeld voor vertrouwde beheerders in een geautoriseerde labomgeving. Ze heeft geen afzonderlijke gebruikersaccounts of rollen. Houd de WebUI loopback-only en gebruik SSH. De huidige OpenTofu-provider heeft `insecure = true`; dit schakelt TLS-certificaatverificatie voor die provider uit. De WebUI verifieert het Proxmox-certificaat wel. Voor productie moet ook de provider TLS correct verifiëren en moeten toegangsrechten, back-ups en goedkeuring van destructieve plannen worden aangescherpt.
+De software is bedoeld voor vertrouwde beheerders in een geautoriseerde labomgeving. Ze heeft geen afzonderlijke gebruikersaccounts of rollen. Zowel de WebUI als OpenTofu verifiëren het TLS-certificaat van Proxmox. OpenTofu gebruikt `insecure = false`.
 
 **Publiceer nooit echte secrets, state, planbestanden of privésleutels op GitHub.** De voorbeeldbestanden bevatten alleen configuratiesleutels. De repository is geen back-up van de virtuele harde schijven.

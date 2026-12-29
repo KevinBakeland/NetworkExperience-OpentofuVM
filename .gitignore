@@ -40,3 +40,6 @@ backups/
 *.save
 *-backup
 *~
+
+# Local CA certificates
+certs/

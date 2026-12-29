@@ -102,6 +102,9 @@ gpg --decrypt /pad/naar/networkexperience-BACKUP.tar.gz.gpg |
 
 ```bash
 cd ~/opentofu
+mkdir -p ~/opentofu/certs
+cp ~/terraform-webui/proxmox-ca.pem ~/opentofu/certs/proxmox-ca.crt
+chmod 644 ~/opentofu/certs/proxmox-ca.crt
 sudo docker compose up -d
 sudo docker exec opentofu tofu init -input=false
 sudo docker exec opentofu tofu validate

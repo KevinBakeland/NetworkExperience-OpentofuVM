@@ -4,9 +4,16 @@ services:
     image: opentofu-local
     container_name: opentofu
     restart: unless-stopped
-    entrypoint: ["sleep", "infinity"]
+
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - update-ca-certificates && exec sleep infinity
+
     working_dir: /workspace
+
     volumes:
       - ./workspace:/workspace
       - ./secrets:/secrets:ro
       - ./state:/state
+      - ./certs/proxmox-ca.crt:/usr/local/share/ca-certificates/proxmox-ca.crt:ro
